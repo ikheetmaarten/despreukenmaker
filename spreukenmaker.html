@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spreukenmaker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=PT+Sans:wght@400;700&display=swap">
+<style>
+/* VOICE: speels maar helder, voor slimme kinderen van 10-11 jaar
+   IDEA: een toverboek: links vul je de roze gaten in, rechts verschijnt de spreuk
+   PICTURE: de spreuk zelf, groot en live, met de ingevulde stukjes in magenta
+   COLOUR and TYPE: Apollo-magenta #e50c7e op wit, plum-zwarte kopband; Montserrat + PT Sans
+   LAYOUT: kopband, levelknoppen, twee kolommen (invullen | spreuk), op smal scherm onder elkaar */
+:root{color-scheme:light dark;--bg:light-dark(#fafafa,#111113);--card:light-dark(#ffffff,#1c1a22);--ink:light-dark(#141414,#f4f1f8);--soft:light-dark(#5a5a5a,#c9c2d6);--line:light-dark(#dedee1,#3a3444);--mag:#e50c7e;--magt:light-dark(#c30269,#f67cb8);--wash:light-dark(#fff0f7,#2a1424)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'PT Sans',Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.tab{font-family:'Montserrat',Arial,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+<style>
+.top{background:linear-gradient(135deg,#111113,#2b0b63);color:#fff;padding:clamp(24px,4vw,44px) max(5vw,16px) 0}
+.top h1{margin:0;font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:800}
+.top h1 span{color:#f67cb8}
+.top p{margin:8px 0 0;color:#d9d2ea;max-width:60ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;padding-bottom:20px}
+.tab{border:0;border-radius:999px;padding:10px 18px;min-height:44px;font-size:15px;font-weight:700;background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.tab[aria-selected=true]{background:var(--mag)}
+.tab:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #fbafd5;outline-offset:2px}
+.top{position:relative;overflow:hidden;isolation:isolate}
+.top>canvas.sky{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.top .home{display:inline-flex;align-items:center;gap:6px;color:#fbafd5;text-decoration:none;font:700 14px/1 'Montserrat',Arial,sans-serif;margin-bottom:14px;min-height:32px}
+.top .home:hover{color:#fff}
+.top h1,.top p{animation:spit .9s cubic-bezier(.2,1.4,.4,1) both}
+.top p{animation-delay:.12s}
+@keyframes spit{from{opacity:0;transform:scale(.4) rotate(-8deg);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+</style>
+<header class="top">
+<canvas class="sky" id="topsky" aria-hidden="true"></canvas>
+<a class="home" href="./">&larr; Terug naar de reis</a>
+<h1>De <span>spreukenmaker</span></h1>
+<p>Vul de vakjes in. Rechts verschijnt jullie spreuk. Klik op <b>Kopieer spreuk</b> en plak hem in ChatGPT, Claude of Gemini.</p>
+<nav class="tabs" id="tabs" aria-label="Levels"></nav>
+</header>
+<style>
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px;padding:32px max(5vw,16px) 48px;max-width:1400px;margin:0 auto}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px}
+.panel h2{margin:0 0 4px;font-size:24px;line-height:1.15}
+.hint{color:var(--soft);margin:0 0 18px;font-size:16px}
+label{display:block;font-weight:700;margin:16px 0 6px;font-size:16px}
+label small{font-weight:400;color:var(--soft)}
+input,textarea,select{width:100%;font:16px/1.4 'PT Sans',Arial,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:110px;resize:vertical}
+.out{position:sticky;top:16px;align-self:start}
+.spell{background:var(--wash);border-left:6px solid var(--mag);border-radius:8px;padding:20px 22px;white-space:pre-wrap;font-size:17px;line-height:1.6;max-height:62vh;overflow:auto}
+.spell .f{color:var(--magt);font-weight:700}
+.spell .e{color:var(--magt);font-weight:700;background:light-dark(#ffd9ec,#4a1736);border-radius:4px;padding:0 4px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.btn{border:0;border-radius:6px;padding:12px 22px;min-height:44px;font-size:16px;font-weight:700;cursor:pointer;background:var(--mag);color:#fff}
+.btn:hover{background:#c30269}
+.ghost{background:transparent;color:var(--magt);border:1px solid var(--line)}
+.ghost:hover{background:var(--wash)}
+.msg{font-weight:700;color:var(--magt)}
+.left{font-size:15px;color:var(--soft)}
+.help{margin-top:14px;font-size:15px;color:var(--soft)}
+</style>
+<main>
+<section class="panel" aria-labelledby="ft">
+<h2 id="ft"></h2>
+<p class="hint" id="fh"></p>
+<form id="form" autocomplete="off"></form>
+</section>
+<section class="panel out" aria-labelledby="st">
+<h2 id="st">Jullie spreuk</h2>
+<p class="hint">Roze met achtergrond = nog niet ingevuld.</p>
+<div class="spell" id="spell" aria-live="polite"></div>
+<div class="bar">
+<button class="btn" id="copy" type="button">Kopieer spreuk</button>
+<button class="btn ghost" id="clear" type="button">Wis dit level</button>
+<span class="left" id="left"></span>
+<span class="msg" id="msg" role="status"></span>
+</div>
+<p class="help" id="help">Plak met Ctrl+V (of Cmd+V op een Mac) in het chatvenster van de AI.</p>
+<textarea id="fallback" aria-label="Spreuk om te kopiëren" style="display:none;margin-top:12px;min-height:160px" readonly></textarea>
+</section>
+</main>
+<script>
+{
+const L=[
+ {id:'level-1',tab:'1 · Vraag',title:'Level 1 · Laat de AI je vraag verbeteren',hint:'De AI stelt jullie eerst 3 vragen. Beantwoord ze en hij schrijft een betere spreuk.',
+  f:[['onderwerp','Ons onderwerp','bijv. prehistorische reuzenpinguïns'],['weten','Wat willen we weten?','bijv. hoe groot de grootste pinguïn ooit was','t']],
+  t:'Ik wil dat jij mij helpt een goede opdracht (prompt) te schrijven voor een AI.\nMijn onderwerp is: {onderwerp}\nIk wil weten: {weten}\nStel mij eerst 3 vragen om mijn opdracht beter te maken.\nSchrijf daarna de beste prompt die je kunt maken, in maximaal 8 zinnen.'},
+ {id:'level-2',tab:'2 · Agent',title:'Level 2 · Bouw je onderzoeksagent',hint:'Plak dit bovenaan een nieuw gesprek. Na 15 minuten zelf zoeken typen jullie het codewoord.',
+  f:[['naam','Naam van onze agent','bijv. Professor Pingo'],['spec','Waar is hij goed in?','bijv. fossielen en uitgestorven dieren'],['code','Ons geheime codewoord','bijv. PINGO-PANG'],['zinnen','Hoeveel zinnen mag zijn antwoord zijn?','bijv. 20'],['weetjes','Hoeveel verrassende weetjes?','bijv. 2'],['vragen','Hoeveel uitdagende vragen aan het eind?','bijv. 3'],['pers','Zijn persoonlijkheid','bijv. een stoere zeekapitein'],['vraag','Onze onderzoeksvraag','bijv. Wat was de grootste pinguïn ooit, en wanneer en waar leefde hij?','t']],
+  t:'Jij bent {naam}, een onderzoeksagent.\nJouw specialiteit is: {spec}\nJe werkt voor een team slimme onderzoekers van 10 en 11 jaar. Ze houden van uitdaging: maak het ze niet te makkelijk.\n\nBelangrijk: geef NOG GEEN antwoord.\nWij gaan eerst 15 minuten zelf zoeken. Tot die tijd mag je alleen:\n- ons 3 vragen stellen die ons helpen beter te zoeken;\n- een tip geven als wij daarom vragen, maar nooit het antwoord zelf.\nPas als wij het codewoord {code} typen, geef je je volledige antwoord.\n\nJouw opdracht na het codewoord:\n1. Vraag eerst wat wij zelf gevonden hebben, en vergelijk dat met wat jij vindt.\n2. Zoek op internet en gebruik minstens 3 betrouwbare bronnen, zoals musea, universiteiten of wetenschappelijke artikelen. Noem bij elk feit de bron, met de link.\n3. Ga verder dan het simpele antwoord: leg uit HOE wetenschappers dit weten en WAAROM het zo is.\n4. Vertel waar wetenschappers het nog niet over eens zijn, of wat nog onbekend is.\n5. Leg 2 moeilijke woorden uit die echte onderzoekers hierbij gebruiken.\n6. Zeg eerlijk als je iets niet zeker weet.\n\nRegels voor jouw antwoord:\n- Maximaal {zinnen} zinnen.\n- Moeilijke woorden mogen, als je ze uitlegt.\n- Voeg {weetjes} verrassende weetjes toe.\n- Eindig met {vragen} uitdagende vragen die je niet zomaar kunt googelen.\n- Jouw persoonlijkheid: {pers}\n\nOnze onderzoeksvraag is: {vraag}'},
+ {id:'level-4',tab:'4 · Samenvatten',title:'Level 4 · Vat het samen',hint:'Schrijf eerst zelf jullie conclusie. Plak daarna het antwoord van jullie agent erbij.',
+  f:[['eigen','Onze eigen conclusie','Het antwoord op onze vraag is …','t'],['agent','Wat onze agent vond','Plak hier het antwoord van de agent','t']],
+  t:'Hier is onze eigen conclusie: {eigen}\n\nHier is wat onze onderzoeksagent vond: {agent}\n\nMaak hier een samenvatting van in precies 5 zinnen, voor kinderen van 10 jaar.\nGebruik alleen feiten die in onze conclusie of in het antwoord van de agent staan.\nVerzin niets nieuws.\nBedenk daarnaast 4 belangrijke dingen die in onze animatie moeten komen:\nwie de hoofdpersoon is, waar het zich afspeelt, wanneer, en wat er gebeurt.'},
+ {id:'level-5a',tab:'5 · Tekening',title:'Level 5 · Van tekening naar illustratie',hint:'Upload eerst de foto van je tekening in de AI, en plak dan deze spreuk erbij.',
+  f:[['tek','Wat heb je getekend?','bijv. een grote pinguïn met een lange spitse snavel en een rood sjaaltje','t'],['naam','Naam van je personage','bijv. Pingo'],['kleur','Welke kleuren krijgt het?','bijv. donkerbruine rug, witte buik, rood sjaaltje']],
+  t:'Dit is een tekening van een kind: {tek}\nHet personage heet {naam}.\nMaak hier een hoogwaardige digitale illustratie van die de tekening nauwkeurig volgt:\ndezelfde vormen en verhoudingen, niets weglaten en niets toevoegen.\nStijl: moderne animatiefilm, zachte schaduwen, warme kleuren.\nKleur van het personage: {kleur}\nHet personage staat volledig in beeld, op een eenvoudige achtergrond.\nHet moet herkenbaar blijven als deze tekening.'},
+ {id:'level-5b',tab:'5 · Scènes',title:'Level 5 · Vier scènes voor jullie film',hint:'Maak één spreuk per scène. Kies hieronder de scène, vul in en kopieer. Doe dat 4 keer.',
+  f:[['scene','Welke scène?','', 's',['Scène 1 · Begin','Scène 2 · Ontdekking','Scène 3 · Spanning','Scène 4 · Einde']],['waar','Waar speelt het zich af?','bijv. een zonnig prehistorisch strand in Nieuw-Zeeland, 60 miljoen jaar geleden','t'],['wat','Wat gebeurt er?','bijv. de reuzenpinguïn komt uit de golven en waggelt over het zand','t'],['gevoel','Hoe voelt het personage zich?','bijv. blij en trots'],['camera','Wat doet de camera?','bijv. laag bij het zand, langzaam inzoomen']],
+  t:'{scene}\nGebruik exact het personage uit de afbeelding. Stijl: Pixar-achtige animatiefilm, warm licht, vrolijk.\nWaar: {waar}\nWat gebeurt er: {wat}\nHoe voelt het personage zich: {gevoel}\nCamera: {camera}\nAcht seconden.'},
+ {id:'level-6',tab:'6 · Presentatie',title:'Level 6 · Maak jullie presentatie',hint:'Plak jullie samenvatting uit level 4 erin.',
+  f:[['titel','Titel van onze presentatie','bijv. De monstervogel uit Nieuw-Zeeland'],['namen','Onze namen','bijv. Sem, Lotte, Daan en Noor'],['sam','Onze samenvatting','Plak hier jullie samenvatting','t']],
+  t:'Maak een presentatie van 5 slides over ons onderzoek, voor kinderen van 10 en 11 jaar.\nGebruik alleen de informatie hieronder.\n\nSlide 1: titel "{titel}" en de namen {namen}\nSlide 2: onze onderzoeksvraag en wat we voorspelden\nSlide 3: wat we ontdekten (de 3 belangrijkste feiten)\nSlide 4: wat de AI goed deed en wat niet\nSlide 5: wat we nog willen weten\n\nOnze samenvatting: {sam}'}
+];
+const $=s=>document.getElementById(s);
+let store={};try{store=JSON.parse(localStorage.getItem('spreuk')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('spreuk',JSON.stringify(store))}catch(e){}};
+let cur=L[0];
+$('tabs').innerHTML=L.map(l=>`<button class="tab" type="button" role="tab" data-id="${l.id}">${l.tab}</button>`).join('');
+const val=(l,k)=>((store[l.id]||{})[k]||'').trim();
+function build(){
+ const box=$('spell');box.textContent='';let open=0;
+ cur.t.split(/(\{\w+\})/).forEach(p=>{
+  const m=p.match(/^\{(\w+)\}$/);
+  if(!m){box.appendChild(document.createTextNode(p));return}
+  const fd=cur.f.find(x=>x[0]===m[1]);let v=val(cur,m[1]);
+  if(fd[3]==='s'&&!v)v=fd[4][0];
+  const s=document.createElement('span');
+  if(v){s.className='f';s.textContent=v}else{s.className='e';s.textContent='['+fd[1].toLowerCase().replace(/\?$/,'')+']';open++}
+  box.appendChild(s)});
+ $('left').textContent=open?`Nog ${open} vakje${open>1?'s':''} leeg`:'Alles ingevuld!';
+}
+function text(){
+ return cur.t.replace(/\{(\w+)\}/g,(a,k)=>{const fd=cur.f.find(x=>x[0]===k);let v=val(cur,k);if(fd[3]==='s'&&!v)v=fd[4][0];return v||'........'})
+}
+function show(id){
+ cur=L.find(l=>l.id===id)||L[0];
+ for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-selected',b.dataset.id===cur.id);
+ $('ft').textContent=cur.title;$('fh').textContent=cur.hint;
+ const form=$('form');form.innerHTML='';
+ cur.f.forEach(([k,lab,ph,type,opts])=>{
+  const id='i-'+cur.id+'-'+k;
+  const l=document.createElement('label');l.htmlFor=id;l.textContent=lab;form.appendChild(l);
+  let el;
+  if(type==='s'){el=document.createElement('select');opts.forEach(o=>{const op=document.createElement('option');op.textContent=o;el.appendChild(op)})}
+  else if(type==='t'){el=document.createElement('textarea')}
+  else{el=document.createElement('input');el.type='text'}
+  el.id=id;if(ph)el.placeholder=ph;el.value=val(cur,k)||(type==='s'?opts[0]:'');
+  el.addEventListener('input',()=>{(store[cur.id]=store[cur.id]||{})[k]=el.value;save();build()});
+  form.appendChild(el)});
+ $('msg').textContent='';$('fallback').style.display='none';build();
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)location.hash=b.dataset.id});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('copy').addEventListener('click',async()=>{
+ const t=text();
+ try{await navigator.clipboard.writeText(t);$('msg').textContent='Gekopieerd! Plak hem nu in de AI.';$('fallback').style.display='none'}
+ catch(e){const f=$('fallback');f.value=t;f.style.display='block';f.focus();f.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch(x){}
+  $('msg').textContent=ok?'Gekopieerd! Plak hem nu in de AI.':'Druk nu op Ctrl+C om te kopiëren.'}
+ setTimeout(()=>{$('msg').textContent=''},4000);
+});
+$('clear').addEventListener('click',()=>{delete store[cur.id];save();show(cur.id)});
+show(location.hash.slice(1));
+}
+</script>
+<script>
+// Bovenin: sterren die vanuit het midden naar je toe vliegen, met een roze zwart gat dat je uitspuugt.
+(()=>{const cv=document.getElementById('topsky');if(!cv)return;const ctx=cv.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cols=['#ffffff','#fbafd5','#f67cb8','#e50c7e','#8f5cff'];let W,H,dpr,stars=[],t0=performance.now();
+const size=()=>{dpr=devicePixelRatio||1;const r=cv.getBoundingClientRect();W=cv.width=Math.max(1,r.width*dpr);H=cv.height=Math.max(1,r.height*dpr)};
+const mk=()=>({x:(Math.random()-.5)*2,y:(Math.random()-.5)*2,z:Math.random(),c:cols[(Math.random()*cols.length)|0]});
+size();stars=Array.from({length:150},mk);addEventListener('resize',size);
+let vis=true;new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe(cv);
+const draw=now=>{const t=(now-t0)/1000;
+ if(vis){ctx.clearRect(0,0,W,H);
+  const cx=W*.5,cy=H*.45,sc=Math.max(W,H)*.6;const boost=Math.max(0,1.4-t)*0.05;const sp=reduce?0:0.0035+boost;
+  for(const s of stars){const z0=Math.min(1,s.z+sp*5);s.z-=sp;if(s.z<=0.02){Object.assign(s,mk(),{z:1});continue}
+   const x0=cx+s.x/z0*sc*.25,y0=cy+s.y/z0*sc*.25,x=cx+s.x/s.z*sc*.25,y=cy+s.y/s.z*sc*.25;
+   if(x<0||x>W||y<0||y>H){Object.assign(s,mk(),{z:1});continue}
+   ctx.strokeStyle=s.c;ctx.globalAlpha=Math.min(.75,(1-s.z)*1.1);ctx.lineWidth=(1-s.z)*2.4*dpr+.4;
+   ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x,y);ctx.stroke()}
+  ctx.globalAlpha=1;
+  if(t<1.6&&!reduce){const k=t/1.6,r=Math.max(W,H)*(0.9*(1-k)*(1-k));
+   if(r>1){const g=ctx.createRadialGradient(cx,cy,r*.85,cx,cy,r*1.5+20*dpr);g.addColorStop(0,'rgba(229,12,126,.85)');g.addColorStop(1,'rgba(229,12,126,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r*1.5+20*dpr,0,7);ctx.fill();ctx.fillStyle='#000';ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill()}}}
+ if(!reduce||t<.1)requestAnimationFrame(draw)};
+requestAnimationFrame(draw)})();
+</script>
+</body>
+</html>

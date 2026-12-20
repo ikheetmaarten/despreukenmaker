@@ -1,0 +1,112 @@
+/* VOICE: magische ruimtereis voor kinderen en ouders, net als de presentatie
+   IDEA: een vlucht door zes levels, met een sterrenhemel die versnelt als je scrollt
+   PICTURE: de levelkaarten zelf, groot in beeld; bij level 5 de stapel tekening -> illustratie -> film
+   COLOUR and TYPE: Apollo-plum #111113 -> #2b0b63, magenta #e50c7e, roze #fbafd5; Montserrat + PT Sans
+   LAYOUT: volledige schermen per level, een pad met zes punten aan de zijkant, onderaan de inlogpoort */
+:root{color-scheme:dark;--bg:#100c1a;--card:rgba(30,24,48,.82);--line:rgba(255,255,255,.14);--ink:#f4f1f8;--soft:#c9c2d6;--mag:#e50c7e;--pink:#fbafd5;--glow:0 0 48px rgba(229,12,126,.45)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'PT Sans',Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,.btn,.kick,.badge{font-family:'Montserrat',Arial,sans-serif}
+a{color:var(--pink)}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 70% 10%,rgba(229,12,126,.22),transparent 55%),linear-gradient(160deg,#111113,#2b0b63)}
+main,header,footer{position:relative;z-index:1}
+.kick{font-size:14px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--pink);margin:0 0 12px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:8px;border:0;font-size:16px;font-weight:700;text-decoration:none;background:var(--mag);color:#fff;cursor:pointer}
+.btn:hover{background:#c30269}
+.btn.ghost{background:transparent;color:var(--pink);border:1px solid var(--line)}
+.btn.ghost:hover{background:rgba(229,12,126,.15)}
+.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(6px)}
+.spell{border-left:5px solid var(--mag);background:rgba(229,12,126,.13);border-radius:8px;padding:16px 18px;white-space:pre-wrap;font-size:15px;line-height:1.55}
+.spell b{color:var(--pink)}
+
+/* De stapel: tekening -> illustratie -> film */
+.stack{position:relative;aspect-ratio:3/4;width:100%;max-width:420px;margin:0 auto;perspective:1200px}
+.stack .layer{position:absolute;inset:0;border-radius:14px;overflow:hidden;background:#000;border:4px solid #fff;box-shadow:var(--glow);opacity:0;transform:translateZ(-400px) scale(.6) rotate(-6deg);transition:opacity .6s ease,transform .8s cubic-bezier(.22,.61,.36,1),filter .6s}
+.stack .layer.on{opacity:1;transform:none}
+.stack .layer.past{opacity:.0;transform:translateZ(200px) scale(1.25);filter:blur(6px)}
+.stack img,.stack video{width:100%;height:100%;object-fit:cover;display:block}
+.stack .layer.contain img,.stack .layer.contain video{object-fit:contain}
+.steps{display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.steps button{font-family:'Montserrat',Arial,sans-serif;font-weight:700;font-size:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+.steps button[aria-pressed=true]{background:var(--mag);border-color:var(--mag)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* ===== UX-ronde dec 2026: navigatie, namen, opslaan, toegankelijkheid ===== */
+.appbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:10px max(4vw,16px);background:rgba(17,10,28,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}
+.appbar .home{font:800 17px 'Montserrat',Arial,sans-serif;color:#fff;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;gap:6px;margin-right:auto}
+.appnav{display:flex;gap:6px}
+.appnav a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;color:#fff;text-decoration:none;font:700 15px 'Montserrat',Arial,sans-serif;background:rgba(255,255,255,.08)}
+.appnav a:hover{background:rgba(229,12,126,.35)}
+.appnav a[aria-current]{background:var(--mag)}
+.appbar .uit{color:var(--soft);font:700 14px 'Montserrat',Arial,sans-serif;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 6px}
+.appbar .uit:hover{color:#fff;text-decoration:underline}
+.tabbar{display:none}
+@media (max-width:760px){
+ .appnav{display:none}
+ .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(17,10,28,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid rgba(255,255,255,.1);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;border-radius:12px;color:var(--soft);text-decoration:none;font:700 12px 'Montserrat',Arial,sans-serif}
+ .tabbar a[aria-current]{color:#fff;background:rgba(229,12,126,.28)}
+ .tabbar a[aria-current] svg{color:var(--pink)}
+ body.has-tabbar{padding-bottom:84px}
+}
+:target{scroll-margin-top:76px}
+
+/* Zoek je film */
+.namen{margin:0 0 32px;padding:18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.namen h2{font-size:20px!important;margin:0 0 4px!important}
+.namen p{margin:0 0 14px;color:var(--soft);font-size:15px}
+.namen ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.namen a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:6px 10px;border-radius:12px;background:rgba(229,12,126,.14);border:1px solid rgba(246,124,184,.35);color:#fff;text-decoration:none;font:700 16px 'Montserrat',Arial,sans-serif;text-align:center}
+.namen a:hover{background:var(--mag)}
+.kid:target{box-shadow:0 0 0 3px var(--pink),0 0 40px rgba(229,12,126,.45);animation:gevonden 1.2s ease-out 1}
+@keyframes gevonden{0%{transform:scale(.97)}40%{transform:scale(1.015)}100%{transform:none}}
+.terug{display:inline-flex;align-items:center;gap:6px;align-self:center;min-height:44px;padding:0 12px;color:var(--soft);font-size:14px;text-decoration:none}
+.terug:hover{color:#fff}
+
+/* Opslaan-rij onder elke kaart: duidelijk anders dan de stap-knoppen */
+.save{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding-top:12px;border-top:1px dashed rgba(255,255,255,.14)}
+.save>span{width:100%;text-align:center;font:800 12px 'Montserrat',Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.save a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:999px;font:700 14px 'Montserrat',Arial,sans-serif;text-decoration:none;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
+.save a:hover{background:rgba(229,12,126,.3)}
+.save a::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 10l5 5 5-5M5 20h14'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 10l5 5 5-5M5 20h14'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* Homepage: duidelijke volgorde van knoppen */
+.hero .row.prim{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.hero .row.prim .btn{min-height:54px;font-size:17px;padding:12px 24px}
+.hero .quick{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:18px}
+.hero .quick a{display:inline-flex;align-items:center;min-height:44px;color:var(--pink);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.hero .quick a:hover{color:#fff}
+@media (max-width:520px){.hero .row.prim .btn{flex:1 1 100%;justify-content:center}}
+
+/* Inloggen */
+.pwrow{display:flex;gap:8px;align-items:stretch}
+.pwrow input{flex:1;min-width:0}
+.pwrow button{min-height:48px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--pink);font:700 14px 'Montserrat',Arial,sans-serif;cursor:pointer}
+.pwrow button:hover{background:rgba(229,12,126,.15)}
+.hulp{font-size:14px;color:var(--soft);margin:2px 0 0}
+
+/* Grotere klikvlakken */
+.rail a{position:relative}
+.rail a::after{content:"";position:absolute;inset:-7px}
+footer a{display:inline-block;padding:10px 2px}
+
+/* Contact */
+.contact{display:flex;justify-content:center;padding:40px 20px 72px}
+.contact .card{width:min(560px,100%);padding:clamp(24px,4vw,40px)}
+.contact h2{font-size:clamp(28px,4vw,40px);margin:0 0 8px}
+.contact p{color:var(--soft);margin:0 0 18px}
+.contact form{display:flex;flex-direction:column;gap:8px}
+.contact label{font:700 14px 'Montserrat',Arial,sans-serif;color:var(--pink);margin-top:6px}
+.contact input,.contact textarea{font:17px 'PT Sans',Arial,sans-serif;padding:12px 14px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;min-height:48px;width:100%;box-sizing:border-box}
+.contact textarea{resize:vertical;min-height:120px}
+.contact textarea:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.contact .btn{margin-top:12px;justify-content:center}
+.contact .ok{color:#9ff0c4;font-weight:700;font-size:18px}
+.contact .err{color:#ff9cc9;font-weight:700}
+.contact .mailalt{margin:18px 0 0;font-size:15px}
+.contact .mailalt a,.contact .err a{color:var(--pink)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.appfoot{text-align:center;padding:8px 20px 28px;color:var(--soft);font-size:15px}
+.appfoot a{color:var(--pink);display:inline-block;padding:10px 2px}

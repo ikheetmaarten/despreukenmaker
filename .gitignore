@@ -1,0 +1,4 @@
+# Echt wachtwoord nooit in Git
+config.php
+.DS_Store
+*.zip
