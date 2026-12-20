@@ -6,6 +6,14 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Toverspreuken voor computers · Plato</title>
+<script>
+// Kies vóór het tekenen tussen de 3D-wereld en de 2D-versie, zodat er niets verspringt.
+(function(){var h=document.documentElement,q=location.search,ok=false;
+try{var c=document.createElement('canvas');ok=!!(c.getContext('webgl2')||c.getContext('webgl'));}catch(e){}
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,save=navigator.connection&&navigator.connection.saveData,weak=(navigator.deviceMemory||8)<=2;
+if(q.indexOf('2d')>-1)ok=false;if(q.indexOf('force3d')>-1)ok=true;else if(reduce||save||weak)ok=false;
+h.classList.add(ok?'w3d':'w2d');})();
+</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=PT+Sans:wght@400;700&display=swap">
 <link rel="stylesheet" href="style.css?v=<?= filemtime(__DIR__ . '/style.css') ?>">
 <style>
@@ -46,11 +54,36 @@
 .gate.arrive .card{animation:spitout 1.1s cubic-bezier(.22,.61,.36,1) both}
 @keyframes spitout{from{opacity:0;transform:scale(.15) rotate(-25deg);filter:blur(12px)}60%{opacity:1;filter:blur(0)}to{opacity:1;transform:none}}
 footer{padding:28px max(5vw,20px) 40px;color:var(--soft);font-size:15px;text-align:center}
+
+/* ===== 3D-wereld: scrollen = vliegen langs zwevende eilanden ===== */
+#world{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:none}
+.w3d #world{display:block}
+.w3d #sky{display:none}
+.w3d .hero,.w3d main,.w3d footer{position:relative;z-index:1}
+.w3d .level{min-height:140vh;justify-content:flex-start}
+.w3d .level:nth-of-type(even){justify-content:flex-end}
+.w3d .fly{width:min(560px,100%);grid-template-columns:minmax(0,1fr);gap:20px;padding:clamp(22px,3vw,34px);border-radius:22px;background:rgba(15,8,25,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 70px rgba(0,0,0,.45);transform:none!important;opacity:1!important}
+.w3d .fly .badge{width:64px;height:64px;font-size:32px;margin-bottom:12px}
+.w3d .level h2{font-size:clamp(30px,4vw,46px)}
+.w3d .hero h1{text-shadow:0 4px 40px rgba(15,8,25,.8)}
+.w3d .hero p.lede{text-shadow:0 2px 16px rgba(15,8,25,.95)}
+.w3d .gate{position:relative;z-index:1;min-height:110vh}
+.w3d .gate .card{background:rgba(15,8,25,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.w3d .contact .card{background:rgba(15,8,25,.86)}
+.w3d .scrollhint{font-weight:700;color:#fff}
+@media (max-width:820px),(max-aspect-ratio:9/10){
+ .w3d .level,.w3d .level:nth-of-type(even){min-height:175vh;justify-content:center;align-items:flex-end;padding-bottom:12vh}
+ .w3d .fly{background:rgba(15,8,25,.86)}
+}
+.w3d .loading3d{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2;font:700 14px 'Montserrat',Arial,sans-serif;color:var(--soft);transition:opacity .6s}
+.w3d-ready .loading3d,.w2d .loading3d{opacity:0;pointer-events:none}
 </style>
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="world" aria-hidden="true"></canvas>
+<p class="loading3d" aria-hidden="true">De wereld wordt geladen…</p>
 <nav class="rail" aria-label="Levels"><i id="railfill"></i><a href="#l1">1</a><a href="#l2">2</a><a href="#l3">3</a><a href="#l4">4</a><a href="#l5">5</a><a href="#l6">6</a></nav>
 
 <header class="hero">
@@ -64,7 +97,7 @@ footer{padding:28px max(5vw,20px) 40px;color:var(--soft);font-size:15px;text-ali
 <div class="quick"><a href="#l1">Start de reis ↓</a><a data-hole data-naar="downloads" href="#inloggen">Downloads</a><a data-hole href="spreukenmaker.html">De spreukenmaker</a><a href="#contact">Contact</a></div>
 <?php endif; ?>
 </div>
-<span class="scrollhint" aria-hidden="true">scroll om te vliegen ↓</span>
+<span class="scrollhint" aria-hidden="true">scroll of veeg om te vliegen ↓</span>
 </header>
 
 <main>
@@ -167,5 +200,13 @@ Schrijf daarna de beste prompt die je kunt maken.</div></div>
 
 <footer>Zelf een spreuk maken? Probeer <a href="spreukenmaker.html">de spreukenmaker</a>. · Vragen? <a href="#contact">Neem contact op</a>. · Gemaakt voor de Plato-groep van KC Kloosterveen.</footer>
 <script src="app.js?v=<?= filemtime(__DIR__ . '/app.js') ?>"></script>
+<script>
+if (document.documentElement.classList.contains('w3d')) {
+  import('./world3d.js?v=<?= filemtime(__DIR__ . '/world3d.js') ?>').catch(function (e) {
+    var h = document.documentElement; h.classList.remove('w3d'); h.classList.add('w2d');
+    var w = document.getElementById('world'); if (w) w.remove(); console.info('[wereld] 2D-versie:', e);
+  });
+}
+</script>
 </body>
 </html>

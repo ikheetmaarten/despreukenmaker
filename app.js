@@ -11,6 +11,7 @@
     };
     resize(); addEventListener('resize', resize);
     const draw = () => {
+      if (document.documentElement.classList.contains('w3d')) { requestAnimationFrame(draw); return; }
       const dy = Math.abs(scrollY - lastY); lastY = scrollY;
       speed += ((reduce ? 0 : 0.6 + Math.min(dy, 120) * 0.35) - speed) * 0.08;
       ctx.clearRect(0, 0, W, H);
@@ -58,7 +59,7 @@
         const r = s.getBoundingClientRect();
         const d = Math.max(-1, Math.min(1, (r.top + r.height / 2 - mid) / innerHeight));
         const inner = s.querySelector('.fly');
-        if (inner && !reduce) {
+        if (inner && !reduce && !document.documentElement.classList.contains('w3d')) {
           inner.style.transform = `perspective(1400px) translateZ(${-Math.abs(d) * 500}px) rotateX(${d * 14}deg)`;
           inner.style.opacity = String(1 - Math.min(1, Math.abs(d) * 1.4));
         }
