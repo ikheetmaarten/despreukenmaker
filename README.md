@@ -3,7 +3,7 @@
 Website bij de gastles over AI en agents voor de Plato-groep (groep 7) van KC Kloosterveen, december 2026.
 
 ## Wat staat erin
-- `index.php` – de reis door de les: een 3D-wereld met zes zwevende eilanden (`world3d.js`, three.js in `assets/`), met automatische 2D-terugval; inloggen en contact
+- `index.php` – de reis door de les als scroll-film: scrollen spoelt door de trailer (`film.js`, beelden in `assets/film/`), met de zes levels eroverheen; inloggen en contact
 - `films.php` – films, tekeningen, illustraties en downloads (achter wachtwoord)
 - `premiere.php` – premièrepagina met trailer en vijf films
 - `spreukenmaker.html` – de spreukenmaker (openbaar)

@@ -6,14 +6,6 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Toverspreuken voor computers · Plato</title>
-<script>
-// Kies vóór het tekenen tussen de 3D-wereld en de 2D-versie, zodat er niets verspringt.
-(function(){var h=document.documentElement,q=location.search,ok=false;
-try{var c=document.createElement('canvas');ok=!!(c.getContext('webgl2')||c.getContext('webgl'));}catch(e){}
-var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,save=navigator.connection&&navigator.connection.saveData,weak=(navigator.deviceMemory||8)<=2;
-if(q.indexOf('2d')>-1)ok=false;if(q.indexOf('force3d')>-1)ok=true;else if(reduce||save||weak)ok=false;
-h.classList.add(ok?'w3d':'w2d');})();
-</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=PT+Sans:wght@400;700&display=swap">
 <link rel="stylesheet" href="style.css?v=<?= filemtime(__DIR__ . '/style.css') ?>">
 <style>
@@ -55,37 +47,45 @@ h.classList.add(ok?'w3d':'w2d');})();
 @keyframes spitout{from{opacity:0;transform:scale(.15) rotate(-25deg);filter:blur(12px)}60%{opacity:1;filter:blur(0)}to{opacity:1;transform:none}}
 footer{padding:28px max(5vw,20px) 40px;color:var(--soft);font-size:15px;text-align:center}
 
-/* ===== 3D-wereld: scrollen = vliegen langs zwevende eilanden ===== */
-#world{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:none}
-.w3d #world{display:block}
-.w3d #sky{display:none}
-.w3d .hero,.w3d main,.w3d footer{position:relative;z-index:1}
-.w3d .level{min-height:140vh;justify-content:flex-start}
-.w3d .level:nth-of-type(even){justify-content:flex-end}
-.w3d .fly{width:min(560px,100%);grid-template-columns:minmax(0,1fr);gap:20px;padding:clamp(22px,3vw,34px);border-radius:22px;background:rgba(15,8,25,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 70px rgba(0,0,0,.45);transform:none!important;opacity:1!important}
-.w3d .fly .badge{width:64px;height:64px;font-size:32px;margin-bottom:12px}
-.w3d .level h2{font-size:clamp(30px,4vw,46px)}
-.w3d .hero h1{text-shadow:0 4px 40px rgba(15,8,25,.8)}
-.w3d .hero p.lede{text-shadow:0 2px 16px rgba(15,8,25,.95)}
-.w3d .gate{position:relative;z-index:1;min-height:110vh}
-.w3d .gate .card{background:rgba(15,8,25,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.w3d .contact .card{background:rgba(15,8,25,.86)}
-.w3d .scrollhint{font-weight:700;color:#fff}
+
+/* ===== De film: scrollen spoelt door de trailer, de hoofdstukken schuiven eroverheen ===== */
+.reel{position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;z-index:0;overflow:hidden;background:#0d0716}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage .scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(9,5,16,.86) 0%,rgba(9,5,16,.55) 34%,rgba(9,5,16,0) 62%),linear-gradient(0deg,rgba(9,5,16,.7),rgba(9,5,16,0) 30%)}
+.reel .hero,.reel .level{position:relative;z-index:1}
+.reel .hero{align-items:flex-start;padding-top:max(88px,11vh);min-height:125vh}
+.reel .hero>div{max-width:640px}
+.reel .hero p.lede{font-size:clamp(17px,1.6vw,20px);margin:16px 0 26px}
+.reel .hero h1{font-size:clamp(36px,4.4vw,60px);max-width:none;text-shadow:0 6px 40px rgba(0,0,0,.6)}
+.reel .hero p.lede{text-shadow:0 2px 18px rgba(0,0,0,.9)}
+.reel .level{min-height:160vh;justify-content:flex-start;align-items:center}
+.reel .fly{width:min(520px,100%);grid-template-columns:minmax(0,1fr);gap:22px;transform:none!important;opacity:1!important}
+.reel .fly>div:first-child{text-shadow:0 2px 20px rgba(0,0,0,.85)}
+.reel .badge{display:none}
+.reel .level .kick{color:var(--pink);letter-spacing:.24em}
+.reel .level h2{font-size:clamp(36px,4.6vw,64px);letter-spacing:-.01em}
+.reel .level p{color:#efe9f7}
+.reel .card,.reel .chip{background:rgba(14,8,24,.62);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-color:rgba(255,255,255,.12)}
+.reel .rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.reel .rv.in{opacity:1;transform:none}
+.filmbar{position:fixed;left:0;top:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--mag),var(--pink));z-index:20;pointer-events:none}
 @media (max-width:820px),(max-aspect-ratio:9/10){
- .w3d .level,.w3d .level:nth-of-type(even){min-height:175vh;justify-content:center;align-items:flex-end;padding-bottom:12vh}
- .w3d .fly{background:rgba(15,8,25,.86)}
+ .stage .scrim{background:linear-gradient(0deg,rgba(9,5,16,.95) 0%,rgba(9,5,16,.78) 38%,rgba(9,5,16,0) 62%),linear-gradient(180deg,rgba(9,5,16,.6),rgba(9,5,16,0) 16%)}
+ .reel .hero{min-height:125svh;align-items:flex-end;padding:0 20px 8svh}
+ .reel .level{min-height:190svh;align-items:flex-end;padding-bottom:10svh}
 }
-.w3d .loading3d{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2;font:700 14px 'Montserrat',Arial,sans-serif;color:var(--soft);transition:opacity .6s}
-.w3d-ready .loading3d,.w2d .loading3d{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.reel .rv{opacity:1;transform:none;transition:none}}
 </style>
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
-<canvas id="world" aria-hidden="true"></canvas>
-<p class="loading3d" aria-hidden="true">De wereld wordt geladen…</p>
 <nav class="rail" aria-label="Levels"><i id="railfill"></i><a href="#l1">1</a><a href="#l2">2</a><a href="#l3">3</a><a href="#l4">4</a><a href="#l5">5</a><a href="#l6">6</a></nav>
 
+<main>
+<div class="reel" id="reel">
+<div class="stage" aria-hidden="true"><canvas id="film"></canvas><div class="scrim"></div></div>
 <header class="hero">
 <div>
 <p class="kick">De AI-onderzoeksdag · Plato groep 7 · KC Kloosterveen · 10 december 2026</p>
@@ -99,8 +99,6 @@ footer{padding:28px max(5vw,20px) 40px;color:var(--soft);font-size:15px;text-ali
 </div>
 <span class="scrollhint" aria-hidden="true">scroll of veeg om te vliegen ↓</span>
 </header>
-
-<main>
 <section class="level" id="l1" aria-labelledby="h1l"><div class="fly">
 <div><div class="badge">1</div><p class="kick">Level 1 · Verwonderen</p><h2 id="h1l">Bedenk een goede vraag</h2>
 <p>Elk team koos een onderwerp en maakte er een echte onderzoeksvraag van: een vraag die begint met wie, wat, waar, wanneer, waarom of hoe.</p>
@@ -160,6 +158,7 @@ Schrijf daarna de beste prompt die je kunt maken.</div></div>
 <div class="chip card"><b>Het leven van een egel</b><span>De oudste egel in een Deens onderzoek werd 16 jaar</span></div>
 </div>
 </div></section>
+</div><!-- /reel -->
 
 <section class="gate" id="inloggen" aria-labelledby="hgate"><div class="card">
 <p class="kick">Missie voltooid</p>
@@ -200,13 +199,7 @@ Schrijf daarna de beste prompt die je kunt maken.</div></div>
 
 <footer>Zelf een spreuk maken? Probeer <a href="spreukenmaker.html">de spreukenmaker</a>. · Vragen? <a href="#contact">Neem contact op</a>. · Gemaakt voor de Plato-groep van KC Kloosterveen.</footer>
 <script src="app.js?v=<?= filemtime(__DIR__ . '/app.js') ?>"></script>
-<script>
-if (document.documentElement.classList.contains('w3d')) {
-  import('./world3d.js?v=<?= filemtime(__DIR__ . '/world3d.js') ?>').catch(function (e) {
-    var h = document.documentElement; h.classList.remove('w3d'); h.classList.add('w2d');
-    var w = document.getElementById('world'); if (w) w.remove(); console.info('[wereld] 2D-versie:', e);
-  });
-}
-</script>
+<div class="filmbar" id="filmbar" aria-hidden="true"></div>
+<script src="film.js?v=<?= filemtime(__DIR__ . '/film.js') ?>" defer></script>
 </body>
 </html>
